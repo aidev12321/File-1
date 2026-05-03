@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProLaunch | Premium Creator Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --surface: #ffffff;
+            --accent: #1a1a1a;
+            --shadow-light: #ffffff;
+            --shadow-dark: #d1d9e6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: #1d1d1f;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Neumorphic Shadow Effects from Reference */
+        .neu-pressed {
+            background: var(--accent);
+            color: white;
+            border-radius: 16px;
+            box-shadow: inset 4px 4px 8px rgba(0,0,0,0.4), 4px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .neu-flat {
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+        }
+
+        .neu-pill {
+            background: var(--surface);
+            border-radius: 50px;
+            box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+        }
+
+        /* Page Transitions */
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loader */
+        .loader-spin {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+
+        /* Header & Footer Custom Style */
+        .custom-header {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .footer-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 30px;
+            margin: 0 15px 20px 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="login-screen" class="fixed inset-0 z-[100] bg-[#f0f2f5] flex items-center justify-center p-6">
+        <div class="neu-flat w-full max-w-md p-10 text-center">
+            <div class="w-20 h-20 bg-[#1a1a1a] rounded-[24px] flex items-center justify-center mx-auto mb-8 shadow-2xl">
+                <i data-lucide="zap" class="text-white w-10 h-10"></i>
+            </div>
+            <h1 class="text-3xl font-bold tracking-tight mb-2">Welcome</h1>
+            <p class="text-gray-500 mb-8 font-medium">Elevate your portfolio today</p>
+            
+            <form id="loginForm" class="space-y-5">
+                <input type="text" placeholder="Username" required class="w-full bg-[#f8f9fa] border-none px-6 py-4 rounded-2xl focus:ring-2 focus:ring-gray-300 outline-none transition-all shadow-inner">
+                <input type="password" placeholder="Password" required class="w-full bg-[#f8f9fa] border-none px-6 py-4 rounded-2xl focus:ring-2 focus:ring-gray-300 outline-none transition-all shadow-inner">
+                
+                <button type="submit" id="loginBtn" class="w-full neu-pressed py-5 font-bold flex items-center justify-center gap-3 active:scale-95 transition-transform">
+                    <span>Enter Dashboard</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP WRAPPER ================= -->
+    <div id="app-content" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Premium Header -->
+        <header class="custom-header sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-black rounded-xl flex items-center justify-center">
+                    <i data-lucide="layers" class="text-white w-5 h-5"></i>
+                </div>
+                <span class="font-black text-xl tracking-tight">PLATFORM</span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="showPage('notifications')" class="neu-pill p-3 relative">
+                    <i data-lucide="bell" class="w-5 h-5 text-gray-600"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div onclick="showPage('profile')" class="flex items-center gap-2 cursor-pointer neu-pill pl-2 pr-4 py-1.5">
+                    <img src="https://ui-avatars.com/api/?name=User&background=1a1a1a&color=fff" class="w-8 h-8 rounded-full">
+                    <span class="text-sm font-bold text-gray-700 hidden sm:block">My Account</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 pb-32 pt-6 px-4 max-w-5xl mx-auto w-full">
+            
+            <!-- 1. DASHBOARD -->
+            <div id="dashboard" class="page-section active space-y-8">
+                <!-- Reference Image 1 Style Section -->
+                <div class="neu-flat p-8">
+                    <h2 class="text-4xl font-bold mb-8">You're almost there!</h2>
+                    
+                    <div class="bg-[#f8f9fa] rounded-[30px] p-6 mb-8 border border-white">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="font-bold text-lg">Funding goal</span>
+                            <i data-lucide="chevron-down" class="text-gray-400"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-4">
+                            <div class="neu-pill px-6 py-3 flex items-center gap-3 text-gray-400">
+                                <div class="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                    <i data-lucide="check" class="text-white w-3 h-3"></i>
+                                </div>
+                                <span>Funding graph</span>
+                            </div>
+                            <div class="ml-auto flex items-center gap-3">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white">
+                                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-bold">Stretch goals.</span>
+                                <i data-lucide="external-link" class="w-4 h-4 text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step Tracker (Based on reference 1) -->
+                    <div class="relative h-12 bg-gray-200 rounded-full flex items-center px-1 mb-4 overflow-hidden">
+                        <div class="absolute inset-y-1 left-1 bg-gradient-to-r from-green-900 to-green-500 rounded-full w-[60%]"></div>
+                        <div class="relative z-10 w-full flex justify-between px-6 items-center">
+                            <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div>
+                            <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div>
+                            <div class="w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-md"><i data-lucide="check" class="w-3 h-3 text-green-600"></i></div>
+                            <div class="w-6 h-6 bg-white/50 rounded-full"></div>
+                            <div class="w-6 h-6 bg-white/50 rounded-full flex items-center justify-center"><i data-lucide="plus" class="w-3 h-3 text-gray-400"></i></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between px-2 text-[10px] font-black uppercase text-gray-400 tracking-tighter">
+                        <span>Project</span><span>Media</span><span>Goals</span><span>Team</span><span>Launch</span>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="neu-flat p-6">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Balance</p>
+                        <h3 class="text-2xl font-black">$24,500</h3>
+                    </div>
+                    <div class="neu-flat p-6">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Earned</p>
+                        <h3 class="text-2xl font-black text-green-600">+$840</h3>
+                    </div>
+                    <div class="neu-flat p-6">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Referral</p>
+                        <h3 class="text-2xl font-black">$1,200</h3>
+                    </div>
+                    <div class="neu-flat p-6">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Tasks</p>
+                        <h3 class="text-2xl font-black">12/20</h3>
+                    </div>
+                </div>
+
+                <!-- Reference Image 2 Style Cards -->
+                <div class="py-10 text-center">
+                    <h3 class="text-4xl font-bold mb-12 leading-tight">Why Brands Keep <br> Coming Back.</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="neu-flat p-10 flex flex-col items-center">
+                            <div class="w-20 h-20 neu-pill flex items-center justify-center mb-6 shadow-inner bg-gray-50">
+                                <span class="text-4xl font-light">$</span>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Designs that convert</h4>
+                            <p class="text-gray-400 text-sm">Built for today, flexible for what's next.</p>
+                        </div>
+                        <div class="neu-flat p-10 flex flex-col items-center">
+                            <div class="w-20 h-20 neu-pressed flex items-center justify-center mb-6 rotate-12">
+                                <i data-lucide="pen-tool" class="w-8 h-8 text-white"></i>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Thoughtful, not trendy</h4>
+                            <p class="text-gray-400 text-sm">Grounded in purpose, not passing fads.</p>
+                        </div>
+                        <div class="neu-flat p-10 flex flex-col items-center">
+                            <div class="w-20 h-20 bg-black rounded-full flex items-center justify-center mb-6 shadow-xl">
+                                <i data-lucide="zap" class="w-8 h-8 text-white fill-white"></i>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Fast without fuss</h4>
+                            <p class="text-gray-400 text-sm">Streamlined process, no chaos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. WALLET SECTION -->
+            <div id="wallet" class="page-section space-y-6">
+                <div class="neu-flat p-8 text-center">
+                    <p class="text-gray-400 font-bold mb-2">Portfolio Value</p>
+                    <h1 class="text-5xl font-black mb-10">$24,500.00</h1>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="showPage('deposit')" class="neu-pressed py-4 font-bold">Deposit Funds</button>
+                        <button onclick="showPage('withdraw')" class="neu-pill py-4 font-bold text-gray-700">Withdraw</button>
+                    </div>
+                </div>
+                <div class="neu-flat p-6">
+                    <h3 class="font-bold mb-4">Recent Transactions</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                            <div class="flex items-center gap-4">
+                                <i data-lucide="arrow-down-left" class="text-green-500"></i>
+                                <div><p class="font-bold">Daily Task Reward</p><p class="text-xs text-gray-400">Today, 2:45 PM</p></div>
+                            </div>
+                            <span class="font-bold text-green-600">+$2.50</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. TASKS -->
+            <div id="tasks" class="page-section space-y-4">
+                <h2 class="text-2xl font-bold px-2">Earning Center</h2>
+                <div class="neu-flat p-6 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 neu-pressed flex items-center justify-center"><i data-lucide="play" class="w-6 h-6 text-white"></i></div>
+                        <div><h4 class="font-bold">Watch Promo Video</h4><p class="text-sm text-green-600 font-bold">Reward: $1.20</p></div>
+                    </div>
+                    <button class="neu-pill px-6 py-2 font-bold text-sm">Start</button>
+                </div>
+            </div>
+
+            <!-- 4. ADMIN (Premium Logic) -->
+            <div id="admin" class="page-section space-y-6">
+                <div class="flex items-center justify-between px-2">
+                    <h2 class="text-2xl font-bold text-red-600">Admin Control</h2>
+                    <span class="text-xs font-black bg-red-100 text-red-600 px-3 py-1 rounded-full">SYSTEM ROOT</span>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="neu-flat p-4 text-center">
+                        <p class="text-[10px] font-bold text-gray-400">USERS</p>
+                        <p class="text-xl font-black">1.4K</p>
+                    </div>
+                    <div class="neu-flat p-4 text-center">
+                        <p class="text-[10px] font-bold text-gray-400">WITHDRAWALS</p>
+                        <p class="text-xl font-black">42</p>
+                    </div>
+                    <div class="neu-flat p-4 text-center">
+                        <p class="text-[10px] font-bold text-gray-400">PROFIT</p>
+                        <p class="text-xl font-black">$12k</p>
+                    </div>
+                </div>
+                <div class="neu-flat p-6">
+                    <h4 class="font-bold mb-4">Pending Approvals</h4>
+                    <div class="p-4 bg-gray-50 rounded-2xl flex items-center justify-between">
+                        <span>User: akash_99 ($500)</span>
+                        <div class="flex gap-2">
+                            <button class="bg-green-500 text-white p-2 rounded-lg"><i data-lucide="check" class="w-4 h-4"></i></button>
+                            <button class="bg-red-500 text-white p-2 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OTHER PAGES (Briefly) -->
+            <div id="profile" class="page-section text-center p-8 neu-flat">
+                <img src="https://ui-avatars.com/api/?name=User&size=128" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-white shadow-xl">
+                <h2 class="text-2xl font-bold">Creative Director</h2>
+                <p class="text-gray-400 mb-6">VIP Level 4 Member</p>
+                <button onclick="showPage('edit-profile')" class="neu-pill px-8 py-3 font-bold">Edit Settings</button>
+            </div>
+
+            <div id="vip" class="page-section grid gap-6">
+                <div class="neu-pressed p-8 text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="crown" class="w-20 h-20"></i></div>
+                    <h3 class="text-xl font-bold">Titanium Plan</h3>
+                    <p class="text-5xl font-black my-4">$999</p>
+                    <button class="bg-white text-black px-10 py-3 rounded-full font-bold">Current Plan</button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- ================= PREMIUM BOTTOM NAV ================= -->
+        <!-- Based on your Reference Image 3 (Dark active buttons & Pagination style) -->
+        <div class="fixed bottom-0 left-0 right-0 z-50">
+            <nav class="footer-nav flex justify-around items-center px-4 py-4">
+                <button onclick="showPage('dashboard')" id="nav-dashboard" class="neu-pressed w-12 h-12 flex items-center justify-center">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </button>
+                <button onclick="showPage('tasks')" id="nav-tasks" class="neu-pill w-12 h-12 flex items-center justify-center text-gray-400">
+                    <i data-lucide="briefcase" class="w-6 h-6"></i>
+                </button>
+                <button onclick="showPage('wallet')" id="nav-wallet" class="neu-pill w-12 h-12 flex items-center justify-center text-gray-400">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </button>
+                <button onclick="showPage('admin')" id="nav-admin" class="neu-pill w-12 h-12 flex items-center justify-center text-gray-400">
+                    <i data-lucide="settings" class="w-6 h-6"></i>
+                </button>
+                <button onclick="showPage('profile')" id="nav-profile" class="neu-pill w-12 h-12 flex items-center justify-center text-gray-400">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </button>
+            </nav>
+        </div>
+
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 bg-black text-white px-6 py-3 rounded-full text-xs font-bold opacity-0 transition-opacity pointer-events-none z-[200]">
+        Notification message
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. LOGIN REDIRECT LOGIC (FIXED)
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.innerHTML = '<div class="loader-spin"></div>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // Remove login screen from DOM view and show main app
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-content').classList.remove('hidden');
+                
+                // Show dashboard and reset scroll
+                showPage('dashboard');
+                showToast("Welcome back, Commander.");
+            }, 1200);
+        });
+
+        // 2. SPA NAVIGATION LOGIC
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            
+            // Show requested page
+            const target = document.getElementById(pageId);
+            if(target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Update Bottom Nav Styling (Reference Image 3 logic)
+            document.querySelectorAll('.footer-nav button').forEach(btn => {
+                btn.classList.remove('neu-pressed', 'text-white');
+                btn.classList.add('neu-pill', 'text-gray-400');
+            });
+
+            const activeBtn = document.getElementById('nav-' + pageId);
+            if(activeBtn) {
+                activeBtn.classList.remove('neu-pill', 'text-gray-400');
+                activeBtn.classList.add('neu-pressed', 'text-white');
+            }
+        }
+
+        // 3. TOAST NOTIFICATION
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+
+        // Simulate functional buttons
+        document.querySelectorAll('button').forEach(btn => {
+            if(!btn.id.includes('nav-')) {
+                btn.addEventListener('click', () => {
+                    if(btn.type !== 'submit') showToast("Processing Request...");
+                });
+            }
+        });
+    </script>
+</body>
+</html>
